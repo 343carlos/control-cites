@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Cites | Unidad Minera</title>
+<style>
+  :root{
+    --bg:#eef1f5;
+    --card:#ffffff;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:#e2e6ec;
+    --accent:#b45309;
+    --accent-d:#92400e;
+    --ok:#047857;
+    --err:#b91c1c;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI",Roboto,Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:15px;
+  }
+
+  /* ---------- BARRA SUPERIOR ---------- */
+  .topbar{
+    background:linear-gradient(135deg,#111827,#1f2937 60%,#374151);
+    color:#fff;
+    padding:16px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    box-shadow:0 2px 12px rgba(0,0,0,.18);
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-icon{
+    width:46px;height:46px;border-radius:12px;
+    background:linear-gradient(135deg,#f59e0b,#b45309);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+  }
+  .brand h1{margin:0;font-size:19px;letter-spacing:.4px;}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:#cbd5e1;letter-spacing:.3px;}
+  .clock{
+    font-family:"Consolas",monospace;
+    font-size:14px;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    padding:8px 14px;
+    border-radius:8px;
+    letter-spacing:.5px;
+  }
+
+  /* ---------- CONTENEDOR ---------- */
+  .contenedor{max-width:1180px;margin:22px auto 60px;padding:0 18px;}
+
+  /* ---------- ESTADISTICAS ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .stat{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    box-shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06);
+    border-left:5px solid #cbd5e1;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .stat.destacado{
+    background:linear-gradient(135deg,#f59e0b,#b45309);
+    border-left-color:#7c2d12;
+    color:#fff;
+  }
+  .stat-label{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;}
+  .stat.destacado .stat-label{color:#fef3c7;}
+  .stat-valor{font-size:30px;font-weight:800;line-height:1;font-family:"Consolas",monospace;}
+  .stat.destacado .stat-valor{font-size:38px;}
+
+  /* ---------- TARJETAS ---------- */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    box-shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06);
+    margin-bottom:18px;
+  }
+  .card-title{
+    margin:0 0 16px;
+    font-size:16px;
+    letter-spacing:.3px;
+    padding-bottom:10px;
+    border-bottom:2px solid var(--line);
+  }
+
+  /* ---------- FORMULARIO ---------- */
+  .grid-form{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 18px;
+  }
+  .campo{display:flex;flex-direction:column;gap:6px;}
+  .campo.full{grid-column:1 / -1;}
+  .campo label{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#4b5563;}
+  input,textarea,select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-size:14.5px;
+    font-family:inherit;
+    color:var(--ink);
+    background:#fff;
+    outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus,textarea:focus,select:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(180,83,9,.14);
+  }
+  input[readonly]{
+    background:#f3f4f6;
+    color:#374151;
+    font-weight:600;
+  }
+  textarea{resize:vertical;min-height:58px;}
+  .cite-input{
+    text-align:center;
+    font-family:"Consolas",monospace;
+    font-size:20px !important;
+    font-weight:800;
+    color:var(--accent);
+    letter-spacing:3px;
+    background:#fffbeb !important;
+    border-color:#fcd34d !important;
+  }
+  .cite-input.agotado{color:var(--err);background:#fef2f2 !important;border-color:#fca5a5 !important;font-size:14px !important;letter-spacing:0;}
+  .ayuda{font-size:11.5px;color:var(--muted);}
+
+  .acciones-form{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-top:18px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    padding:10px 16px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.15s;
+    white-space:nowrap;
+  }
+  .btn:hover{background:#f9fafb;border-color:#cbd5e1;}
+  .btn.primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+    padding:12px 30px;
+    font-size:15px;
+    box-shadow:0 2px 8px rgba(180,83,9,.28);
+  }
+  .btn.primary:hover{background:var(--accent-d);border-color:var(--accent-d);}
+  .btn:active{transform:translateY(1px);}
+  .btn:disabled{opacity:.6;cursor:not-allowed;}
+
+  .mensaje{font-size:14px;font-weight:600;}
+  .mensaje.ok{color:var(--ok);}
+  .mensaje.err{color:var(--err);}
+
+  /* ---------- TABLA ---------- */
+  .card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .card-head .card-title{margin:0;border:none;padding:0;}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .toolbar input[type="search"]{min-width:230px;padding:9px 12px;font-size:13.5px;}
+  .toolbar select{width:auto;min-width:170px;padding:9px 10px;font-size:13.5px;}
+
+  .tabla-wrap{
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:auto;
+    max-height:540px;
+  }
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    position:sticky;top:0;z-index:2;
+    background:#1f2937;
+    color:#fff;
+    text-align:left;
+    padding:11px 12px;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.7px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:10px 12px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  tbody tr:nth-child(even){background:#fafbfc;}
+  tbody tr:hover{background:#fff7ed;}
+  td.c{text-align:center;white-space:nowrap;}
+  .cel-cite{
+    font-family:"Consolas",monospace;
+    font-weight:800;
+    color:var(--accent);
+    font-size:14.5px;
+  }
+  td.ref{min-width:260px;color:#374151;}
+  tr.vacio td{
+    text-align:center;
+    padding:34px 12px;
+    color:var(--muted);
+    font-style:italic;
+  }
+  .nota{
+    margin:12px 0 0;
+    font-size:12px;
+    color:var(--muted);
+    font-style:italic;
+  }
+
+  /* ---------- ESTADO DE CARGA ---------- */
+  .estado-carga{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  .spinner{
+    width:14px;height:14px;
+    border:2px solid var(--line);
+    border-top-color:var(--accent);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:720px){
+    .grid-form{grid-template-columns:1fr;}
+    .toolbar input[type="search"]{min-width:100%;}
+    .toolbar{width:100%;}
+    .toolbar select{flex:1;}
+    .brand h1{font-size:16px;}
+    .clock{font-size:12px;}
+    .stat-valor{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">⛏️</div>
+    <div>
+      <h1>Control de Cites</h1>
+      <p>Unidad Minera y Metalurgia · Correlativo 001 – 999</p>
+    </div>
+  </div>
+  <div class="clock" id="reloj">--/--/---- --:--:--</div>
+</header>
+
+<main class="contenedor">
+
+  <!-- ============ ESTADÍSTICAS ============ -->
+  <section class="stats">
+    <div class="stat destacado">
+      <span class="stat-label">Próximo cite a usar</span>
+      <span class="stat-valor" id="statProximo">001</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Cites utilizados</span>
+      <span class="stat-valor" id="statUsados">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Cites disponibles</span>
+      <span class="stat-valor" id="statDisponibles">999</span>
+    </div>
+  </section>
+
+  <!-- ============ FORMULARIO ============ -->
+  <section class="card">
+    <h2 class="card-title">Registrar uso de cite</h2>
+    <div class="estado-carga" id="estadoCarga">
+      <div class="spinner"></div>
+      <span>Conectando con la base de datos...</span>
+    </div>
+    <form id="formCite" autocomplete="off">
+      <div class="grid-form">
+
+        <div class="campo">
+          <label for="item">ITEM del personal</label>
+          <input type="text" id="item" list="listaPersonal" inputmode="numeric" placeholder="Ej.: 1479" required>
+          <datalist id="listaPersonal"></datalist>
+          <small class="ayuda">Escriba el ITEM y el nombre se completa automáticamente.</small>
+        </div>
+
+        <div class="campo">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" readonly placeholder="—">
+        </div>
+
+        <div class="campo full">
+          <label for="referencia">Referencia / motivo de uso</label>
+          <textarea id="referencia" rows="2" maxlength="250"
+            placeholder="Ej.: Informe de operadores mineros – primer trimestre de operaciones de explotación" required></textarea>
+        </div>
+
+        <div class="campo">
+          <label for="fechaHora">Fecha y hora de obtención</label>
+          <input type="text" id="fechaHora" readonly>
+        </div>
+
+        <div class="campo">
+          <label for="citePreview">N° de cite a asignar</label>
+          <input type="text" id="citePreview" readonly class="cite-input">
+        </div>
+
+      </div>
+
+      <div class="acciones-form">
+        <button type="submit" class="btn primary" id="btnSubmit">✔ Obtener Cite</button>
+        <span id="mensaje" class="mensaje"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ TABLA DE REGISTROS ============ -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">Registro de cites utilizados</h2>
+      <div class="toolbar">
+        <input type="search" id="filtro" placeholder="🔍 Buscar cite, item, nombre...">
+        <button type="button" class="btn" id="btnExportTodo">⬇ Exportar todo (PDF)</button>
+        <select id="selItem"><option value="">Todos los ITEM</option></select>
+        <button type="button" class="btn" id="btnExportItem">⬇ Exportar por ITEM (PDF)</button>
+      </div>
+    </div>
+
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N° CITE</th>
+            <th>ITEM</th>
+            <th>NOMBRE COMPLETO</th>
+            <th>REFERENCIA</th>
+            <th>FECHA</th>
+            <th>HORA</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <p class="nota">Los cites son correlativos y no pueden eliminarse ni modificarse una vez registrados.</p>
+  </section>
+
+</main>
+
+<!-- =========================================================
+     FIREBASE SDK + LÓGICA DE LA APLICACIÓN
+     ========================================================= -->
+<script type="module">
+  /* =========================================================
+     1. IMPORTAR SDK DE FIREBASE
+     ========================================================= */
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    query,
+    orderBy,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  /* =========================================================
+     2. CONFIGURACIÓN DEL PROYECTO FIREBASE
+     ========================================================= */
+  const firebaseConfig = {
+    apiKey: "AIzaSyB3vlY6kRpurVIhaRkGsdhQeDbeRDsTUOo",
+    authDomain: "control-de-cites.firebaseapp.com",
+    projectId: "control-de-cites",
+    storageBucket: "control-de-cites.firebasestorage.app",
+    messagingSenderId: "202183190150",
+    appId: "1:202183190150:web:c1f22563eb819be9f85307",
+    measurementId: "G-L4SB1MW0ED"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+  const COLECCION = "cites";
+
+  /* =========================================================
+     3. CONFIGURACIÓN Y BASE DE DATOS DE PERSONAL
+     ========================================================= */
+  const MAX_CITES = 999;
+
+  const PERSONAL = {
+    "1476": "JUAN CARLOS AGUILAR FLORES",
+    "1477": "CRISTIAN ALVARO LEAÑO ORTIZ",
+    "1478": "MIGUEL ANGEL CESPEDES HAIMA",
+    "1479": "ROBERTO CARLOS LLANOS IMPA",
+    "1481": "LILIANA YESSICA MEDINA JORGE",
+    "1482": "PRUDENCIO MAMANI PEREZ",
+    "1483": "BLADIMIR ALBERTO SUNAGUA MENACHO",
+    "1484": "JUAN JOSE ALEJANDRO BAUTISTA",
+    "1485": "LUIS ANGEL SORAIDE SERRUDO",
+    "1486": "JUAN GERONIMO MAMANI"
+  };
+
+  /* =========================================================
+     4. UTILIDADES
+     ========================================================= */
+  const $ = id => document.getElementById(id);
+  const dosDig  = n => String(n).padStart(2, '0');
+  const tresDig = n => String(n).padStart(3, '0');
+  const fechaTexto = d => `${dosDig(d.getDate())}/${dosDig(d.getMonth()+1)}/${d.getFullYear()}`;
+  const horaTexto  = d => `${dosDig(d.getHours())}:${dosDig(d.getMinutes())}:${dosDig(d.getSeconds())}`;
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, c => (
+      {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+    ));
+  }
+
+  /* =========================================================
+     5. ESTADO LOCAL (SE LLENA DESDE FIRESTORE)
+     ========================================================= */
+  let registros = [];
+  let cargando  = true;
+  let errorConexion = false;
+
+  /* =========================================================
+     6. LEER DATOS DESDE FIRESTORE
+     ========================================================= */
+  async function cargar(){
+    cargando = true;
+    errorConexion = false;
+    try{
+      const q = query(collection(db, COLECCION), orderBy('nro', 'asc'));
+      const snap = await getDocs(q);
+      registros = snap.docs.map(d => d.data());
+    }catch(err){
+      console.error("Error cargando Firestore:", err);
+      errorConexion = true;
+      registros = [];
+      mostrarMensaje("No se pudo conectar con la base de datos. Revise las reglas de Firestore.", "err");
+    }
+    cargando = false;
+    actualizarEstadoCarga();
+    render();
+  }
+
+  function actualizarEstadoCarga(){
+    const cont = $('estadoCarga');
+    const btn  = $('btnSubmit');
+    if(cargando){
+      cont.style.display = 'flex';
+      cont.innerHTML = '<div class="spinner"></div><span>Conectando con la base de datos...</span>';
+      btn.disabled = true;
+    }else if(errorConexion){
+      cont.style.display = 'flex';
+      cont.innerHTML = '<span style="color:var(--err);font-weight:600;">⚠ Sin conexión con la base de datos. Recargue la página o revise las reglas de Firestore.</span>';
+      btn.disabled = true;
+    }else{
+      cont.style.display = 'none';
+      btn.disabled = false;
+    }
+  }
+
+  /* =========================================================
+     7. GUARDAR EN FIRESTORE
+     ========================================================= */
+  async function guardar(registro){
+    await addDoc(collection(db, COLECCION), {
+      ...registro,
+      creadoEn: serverTimestamp()
+    });
+  }
+
+  /* =========================================================
+     8. PRÓXIMO NÚMERO DE CITE
+     ========================================================= */
+  function proximoNumero(){
+    let max = 0;
+    for(const r of registros){ if(r.nro > max) max = r.nro; }
+    return max + 1;
+  }
+
+  /* =========================================================
+     9. RENDERIZADO
+     ========================================================= */
+  function render(){
+    const usados = registros.length;
+    const prox   = proximoNumero();
+
+    // --- estadísticas ---
+    $('statProximo').textContent     = prox > MAX_CITES ? 'AGOTADO' : tresDig(prox);
+    $('statUsados').textContent      = usados;
+    $('statDisponibles').textContent = Math.max(0, MAX_CITES - usados);
+
+    // --- preview del cite ---
+    const preview = $('citePreview');
+    if(prox > MAX_CITES){
+      preview.value = 'SIN CITES DISPONIBLES';
+      preview.classList.add('agotado');
+    }else{
+      preview.value = tresDig(prox);
+      preview.classList.remove('agotado');
+    }
+
+    // --- select de items registrados ---
+    const sel = $('selItem');
+    const valorActual = sel.value;
+    const items = [...new Set(registros.map(r => r.item))].sort();
+    sel.innerHTML = '<option value="">Todos los ITEM</option>' +
+      items.map(i => `<option value="${esc(i)}">${esc(i)} – ${esc(PERSONAL[i] || '')}</option>`).join('');
+    sel.value = items.includes(valorActual) ? valorActual : '';
+
+    // --- tabla ---
+    const f = $('filtro').value.trim().toLowerCase();
+    const filas = registros
+      .slice()
+      .sort((a,b) => b.nro - a.nro)
+      .filter(r => {
+        if(!f) return true;
+        const texto = `${r.cite} ${r.item} ${r.nombre} ${r.referencia} ${r.fecha} ${r.hora}`.toLowerCase();
+        return texto.includes(f);
+      });
+
+    const tbody = $('tbody');
+    if(!filas.length){
+      tbody.innerHTML = `<tr class="vacio"><td colspan="6">No hay registros${f ? ' que coincidan con la búsqueda' : ''}.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filas.map(r => `
+      <tr>
+        <td class="c cel-cite">${r.cite}</td>
+        <td class="c">${esc(r.item)}</td>
+        <td>${esc(r.nombre)}</td>
+        <td class="ref">${esc(r.referencia)}</td>
+        <td class="c">${r.fecha}</td>
+        <td class="c">${r.hora}</td>
+      </tr>
+    `).join('');
+  }
+
+  function mostrarMensaje(texto, tipo){
+    const m = $('mensaje');
+    m.textContent = texto;
+    m.className = 'mensaje ' + (tipo || '');
+    if(tipo === 'ok'){
+      clearTimeout(mostrarMensaje._t);
+      mostrarMensaje._t = setTimeout(() => { m.textContent = ''; m.className = 'mensaje'; }, 6000);
+    }
+  }
+
+  /* =========================================================
+     10. RELOJ EN VIVO
+     ========================================================= */
+  function actualizarReloj(){
+    const d = new Date();
+    const texto = `${fechaTexto(d)}  ${horaTexto(d)}`;
+    $('reloj').textContent = texto;
+    $('fechaHora').value = texto;
+  }
+
+  /* =========================================================
+     11. AUTOCOMPLETADO POR ITEM
+     ========================================================= */
+  $('item').addEventListener('input', e => {
+    const it = e.target.value.trim();
+    const nombre = PERSONAL[it];
+    const campoNombre = $('nombre');
+
+    if(nombre){
+      campoNombre.value = nombre;
+      campoNombre.style.color = '#1f2937';
+      $('item').style.borderColor = '#86efac';
+    }else{
+      campoNombre.value = '';
+      campoNombre.style.color = '#9ca3af';
+      $('item').style.borderColor = '';
+    }
+  });
+
+  /* =========================================================
+     12. REGISTRAR USO DEL CITE EN FIRESTORE
+     ========================================================= */
+  $('formCite').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    if(cargando || errorConexion){
+      mostrarMensaje('La base de datos aún no está lista. Espere un momento.', 'err');
+      return;
+    }
+
+    const item       = $('item').value.trim();
+    const referencia = $('referencia').value.trim();
+    const nombre     = PERSONAL[item];
+
+    if(!item){
+      mostrarMensaje('Debe ingresar el ITEM del trabajador.', 'err');
+      $('item').focus(); return;
+    }
+    if(!nombre){
+      mostrarMensaje('El ITEM ingresado no existe en la base de personal.', 'err');
+      $('item').focus(); return;
+    }
+    if(referencia.length < 5){
+      mostrarMensaje('Ingrese una referencia válida (mínimo 5 caracteres).', 'err');
+      $('referencia').focus(); return;
+    }
+
+    const nro = proximoNumero();
+    if(nro > MAX_CITES){
+      mostrarMensaje('Se agotaron los 999 cites disponibles.', 'err');
+      return;
+    }
+
+    // Confirmación (el registro es irreversible)
+    const ok = confirm(
+      `CONFIRMAR ASIGNACIÓN DE CITE\n\n` +
+      `N° CITE : ${tresDig(nro)}\n` +
+      `ITEM    : ${item}\n` +
+      `NOMBRE  : ${nombre}\n` +
+      `MOTIVO  : ${referencia}\n\n` +
+      `Una vez registrado el cite NO puede eliminarse.\n¿Desea continuar?`
+    );
+    if(!ok) return;
+
+    const ahora = new Date();
+    const registro = {
+      nro: nro,
+      cite: tresDig(nro),
+      item: item,
+      nombre: nombre,
+      referencia: referencia,
+      fecha: fechaTexto(ahora),
+      hora: horaTexto(ahora),
+      iso: ahora.toISOString()
+    };
+
+    const btn = $('btnSubmit');
+    btn.disabled = true;
+    mostrarMensaje('Guardando cite en la base de datos...', '');
+
+    try{
+      await guardar(registro);
+      registros.push(registro);
+      render();
+      mostrarMensaje(`✔ CITE ${registro.cite} asignado correctamente a ${nombre}.`, 'ok');
+
+      // limpiar formulario
+      $('item').value = '';
+      $('nombre').value = '';
+      $('referencia').value = '';
+      $('item').style.borderColor = '';
+      $('item').focus();
+    }catch(err){
+      console.error("Error guardando en Firestore:", err);
+      mostrarMensaje('No se pudo guardar en la base de datos. Revise las reglas de Firestore.', 'err');
+    }finally{
+      btn.disabled = false;
+    }
+  });
+
+  /* =========================================================
+     13. FILTRO EN VIVO
+     ========================================================= */
+  $('filtro').addEventListener('input', render);
+
+  /* =========================================================
+     14. EXPORTACIÓN A PDF (vía impresión del navegador)
+     ========================================================= */
+  function exportarPDF(datos, titulo, subtitulo){
+    if(!datos || !datos.length){
+      alert('No hay registros para exportar con el criterio seleccionado.');
+      return;
+    }
+
+    const ordenados = datos.slice().sort((a,b) => a.nro - b.nro);
+    const generado  = new Date();
+
+    const filas = ordenados.map(r => `
+      <tr>
+        <td class="c b">${r.cite}</td>
+        <td class="c">${esc(r.item)}</td>
+        <td>${esc(r.nombre)}</td>
+        <td>${esc(r.referencia)}</td>
+        <td class="c">${r.fecha}</td>
+        <td class="c">${r.hora}</td>
+      </tr>`).join('');
+
+    const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>${esc(titulo)}</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm 10mm; }
+  *{box-sizing:border-box;}
+  body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:10.5px;margin:0;}
+  .cabecera{border-bottom:2.5px solid #1f2937;padding-bottom:8px;margin-bottom:12px;}
+  .cabecera h1{font-size:15px;margin:0 0 3px;letter-spacing:.4px;text-transform:uppercase;}
+  .cabecera h2{font-size:11.5px;margin:0;font-weight:normal;color:#444;}
+  .meta{display:flex;justify-content:space-between;font-size:9.5px;color:#333;margin-bottom:9px;flex-wrap:wrap;gap:6px;}
+  table{width:100%;border-collapse:collapse;}
+  th{background:#1f2937;color:#fff;font-size:9px;text-transform:uppercase;letter-spacing:.5px;
+     padding:6px 5px;border:1px solid #1f2937;text-align:left;}
+  td{border:1px solid #9ca3af;padding:5px;vertical-align:top;font-size:10px;}
+  tbody tr:nth-child(even) td{background:#f3f4f6;}
+  td.c{text-align:center;white-space:nowrap;}
+  td.b{font-weight:bold;}
+  .pie{margin-top:26px;display:flex;justify-content:space-around;gap:40px;}
+  .firma{flex:1;text-align:center;font-size:9.5px;color:#222;}
+  .firma .linea{border-top:1px solid #333;margin-bottom:4px;height:34px;}
+  .totales{margin-top:10px;font-size:10px;font-weight:bold;text-align:right;}
+</style>
+</head>
+<body>
+  <div class="cabecera">
+    <h1>Unidad Minera y Metalurgia &ndash; Control de Cites Gestion 2027</h1>
+    <h2>${esc(titulo)}${subtitulo ? ' &nbsp;|&nbsp; ' + esc(subtitulo) : ''}</h2>
+  </div>
+
+  <div class="meta">
+    <span><b>Generado:</b> ${fechaTexto(generado)} ${horaTexto(generado)}</span>
+    <span><b>Registros:</b> ${ordenados.length} &nbsp;&nbsp; <b>Rango:</b> ${ordenados[0].cite} &ndash; ${ordenados[ordenados.length-1].cite}</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:60px;text-align:center">N° CITE</th>
+        <th style="width:60px;text-align:center">ITEM</th>
+        <th style="width:190px">NOMBRE COMPLETO</th>
+        <th>REFERENCIA</th>
+        <th style="width:70px;text-align:center">FECHA</th>
+        <th style="width:60px;text-align:center">HORA</th>
+      </tr>
+    </thead>
+    <tbody>${filas}</tbody>
+  </table>
+
+  <div class="totales">TOTAL DE CITES UTILIZADOS: ${ordenados.length}</div>
+
+  <div class="pie">
+    <div class="firma"><div class="linea"></div>Elaborado por</div>
+    <div class="firma"><div class="linea"></div>Revisado por</div>
+    <div class="firma"><div class="linea"></div>Visto Bueno</div>
+  </div>
+</body>
+</html>`;
+
+    const win = window.open('', '_blank');
+    if(!win){
+      alert('El navegador bloqueó la ventana emergente. Permita las ventanas emergentes para generar el PDF.');
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 450);
+  }
+
+  $('btnExportTodo').addEventListener('click', () => {
+    exportarPDF(registros, 'REPORTE GENERAL DE CITES UTILIZADOS', 'Todos los registros');
+  });
+
+  $('btnExportItem').addEventListener('click', () => {
+    const it = $('selItem').value;
+    if(!it){
+      alert('Seleccione un ITEM del listado para generar el reporte.');
+      return;
+    }
+    const datos = registros.filter(r => r.item === it);
+    exportarPDF(datos, `REPORTE DE CITES – ITEM ${it}`, PERSONAL[it] || '');
+  });
+
+  /* =========================================================
+     15. SINCRONIZACIÓN EN TIEMPO REAL ENTRE PESTAÑAS
+         (recarga desde Firestore cuando otra pestaña guarda)
+     ========================================================= */
+  window.addEventListener('focus', () => {
+    // Al volver a la pestaña, recargar datos por si otro usuario registró
+    if(!cargando) cargar();
+  });
+
+  /* =========================================================
+     16. INICIALIZACIÓN
+     ========================================================= */
+  function init(){
+    // datalist de personal
+    $('listaPersonal').innerHTML = Object.entries(PERSONAL)
+      .map(([it, nom]) => `<option value="${esc(it)}">${esc(nom)}</option>`)
+      .join('');
+
+    actualizarReloj();
+    setInterval(actualizarReloj, 1000);
+    $('item').focus();
+
+    // Cargar datos desde Firestore
+    cargar();
+  }
+
+  init();
+</script>
+</body>
+</html>
